@@ -1,0 +1,863 @@
+```html
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Il Gioco delle G.E.V. - Educazione Ambientale | Nucleo Inverno e Monteleone (PV)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f2f5ee;
+            color: #162a1d;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .font-display { font-family: 'Montserrat', sans-serif; }
+        .nature-bg {
+            background:
+                radial-gradient(circle at 12% 15%, rgba(163, 184, 58, 0.16), transparent 38%),
+                radial-gradient(circle at 88% 12%, rgba(2, 132, 199, 0.10), transparent 36%),
+                radial-gradient(circle at 50% 95%, rgba(20, 83, 45, 0.08), transparent 42%),
+                linear-gradient(180deg, #f5f8f2 0%, #e9f1e4 100%);
+        }
+        .gev-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(20, 83, 45, 0.14);
+            box-shadow: 0 10px 28px rgba(20, 51, 34, 0.07);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .gev-card-hover:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 34px rgba(20, 51, 34, 0.12);
+        }
+        .bin-btn {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .bin-btn:hover { transform: translateY(-2px); }
+        .bin-btn:active { transform: scale(0.96); }
+        .drag-over {
+            outline: 3px dashed #15803d;
+            outline-offset: 2px;
+            transform: scale(1.04) !important;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.92); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: popIn 0.25s ease-out forwards; }
+
+        @media print {
+            body { background: #ffffff !important; }
+            .no-print { display: none !important; }
+            #certificateView { display: block !important; margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+            #certificateSheet {
+                box-shadow: none !important;
+                border: 8px double #143322 !important;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="nature-bg">
+
+    <!-- Header Istituzionale -->
+    <header class="no-print sticky top-0 z-40 bg-[#143322]/95 backdrop-blur-md text-white border-b-4 border-[#b5b828] shadow-lg">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2 sm:gap-4">
+            <div class="flex items-center gap-2.5 sm:gap-3 cursor-pointer" onclick="goHome()">
+                <div id="headerLogo" class="w-11 h-11 sm:w-12 sm:h-12 shrink-0 rounded-full p-0.5 bg-gradient-to-tr from-[#b5b828] via-yellow-200 to-emerald-400 shadow-md overflow-hidden"></div>
+                <div class="leading-tight">
+                    <div class="font-display font-black text-[11px] sm:text-sm tracking-wide text-[#e8ec9f]">NUCLEO G.E.V.</div>
+                    <div class="font-bold text-[10px] sm:text-xs text-white/95 truncate max-w-[130px] sm:max-w-none">Inverno e Monteleone (PV)</div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <div class="hidden md:flex items-center gap-1.5 bg-white/10 rounded-full px-3 py-1 border border-white/15 text-xs">
+                    <span class="text-[#e8ec9f] font-bold">GRADO:</span>
+                    <span id="hdrRank" class="font-semibold">Aspirante Volontario</span>
+                </div>
+                <div class="flex items-center gap-1 bg-emerald-950/90 border border-[#b5b828]/60 rounded-full px-2.5 sm:px-3 py-1 text-xs sm:text-sm font-extrabold text-[#f2f5a9]">
+                    <span>🌿</span>
+                    <span id="hdrPoints">0</span>
+                    <span class="hidden sm:inline text-[10px] text-white/75 font-semibold">PT</span>
+                </div>
+                <button onclick="openCertificate()" class="px-2.5 sm:px-3 py-1.5 rounded-full bg-[#b5b828] hover:bg-[#c5c930] text-[#143322] font-extrabold text-[11px] sm:text-xs transition cursor-pointer shadow">
+                    🎓 <span class="hidden sm:inline">Attestato</span>
+                </button>
+                <button id="audioToggleBtn" onclick="toggleAudio()" title="Audio On/Off" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center border border-white/20 transition cursor-pointer">
+                    <span id="audioIcon">🔊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
+
+        <!-- ============================================================ -->
+        <!-- BARRA TERRITORIO SEMPRE ACCESSIBILE                          -->
+        <!-- ============================================================ -->
+        <section class="no-print gev-card rounded-2xl p-3 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-l-4 border-l-sky-600">
+            <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-[#143322] shrink-0">
+                <span class="text-lg">📍</span>
+                <span>Territorio Pavese:</span>
+            </div>
+            <div id="territoryButtons" class="grid grid-cols-2 sm:grid-cols-4 gap-2 flex-1">
+                <!-- Bottoni generati via JS -->
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VISTA HOME: PRESENTAZIONE + 3 MODULI DI EDUCAZIONE           -->
+        <!-- ============================================================ -->
+        <section id="homeView" class="space-y-6">
+            <!-- Hero Card con Logo Principale -->
+            <div class="gev-card rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row items-center gap-6 border-t-4 border-t-[#143322] relative overflow-hidden">
+                <div class="absolute -right-14 -top-14 w-52 h-52 rounded-full bg-[#b5b828]/15 blur-2xl pointer-events-none"></div>
+                <div id="heroLogo" class="w-32 h-32 sm:w-40 sm:h-40 shrink-0 rounded-full p-1 bg-gradient-to-tr from-[#b5b828] via-amber-200 to-emerald-700 shadow-xl overflow-hidden"></div>
+                <div class="flex-1 text-center md:text-left space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold tracking-wider uppercase">
+                        <span>🛡️</span> Servizio di Vigilanza Ecologica • Provincia di Pavia
+                    </div>
+                    <h1 class="font-display font-black text-2xl sm:text-4xl text-[#143322] leading-tight">
+                        Il Gioco delle G.E.V.
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 max-w-2xl">
+                        Esplora la natura del Pavese con il <strong>Nucleo G.E.V. di Inverno e Monteleone (PV)</strong>: impara la corretta raccolta differenziata, riconosci le piante autoctone da quelle alloctone e scopri la fauna dei nostri territori.
+                    </p>
+
+                    <!-- Box Descrizione Ecologica del Territorio Scelto -->
+                    <div id="activeTerritoryCard" class="rounded-2xl p-3.5 bg-sky-50/90 border border-sky-200 text-left text-xs sm:text-sm text-sky-950">
+                        <!-- Dinamico via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra Progressi e Grado -->
+            <div class="gev-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">🏅</span>
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Il tuo Grado G.E.V.</div>
+                            <div id="homeRank" class="font-display font-black text-base sm:text-lg text-[#143322]">Aspirante Volontario</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Punteggio Globale</div>
+                        <div id="homePoints" class="font-display font-black text-base sm:text-lg text-emerald-700">0 punti</div>
+                    </div>
+                </div>
+                <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden">
+                    <div id="rankProgressBar" class="h-full bg-gradient-to-r from-emerald-600 via-[#b5b828] to-amber-500 transition-all duration-300" style="width: 5%"></div>
+                </div>
+                <div class="flex justify-between text-[10px] font-bold text-slate-500">
+                    <span>Aspirante</span>
+                    <span>Guardiano (150)</span>
+                    <span>Esperto (350)</span>
+                    <span>Ispettore (600+)</span>
+                </div>
+            </div>
+
+            <!-- 3 Moduli / Giochi Principali -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Modulo A: Raccolta Differenziata -->
+                <div onclick="startModule('waste')" class="gev-card gev-card-hover rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-t-4 border-t-emerald-600 cursor-pointer">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-4xl">♻️</span>
+                            <span id="badgeWaste" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900">Modulo A</span>
+                        </div>
+                        <h2 class="font-display font-black text-xl text-[#143322]">Raccolta Differenziata</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Smista <strong>18 rifiuti realistici</strong> (dallo scontrino fiscale al tetra pak) trascinandoli o cliccando sul bidone corretto, con spiegazione educativa immediata.
+                        </p>
+                    </div>
+                    <button class="w-full py-3 rounded-2xl font-display font-black text-sm text-white bg-emerald-700 hover:bg-emerald-800 transition cursor-pointer">
+                        Gioca ora →
+                    </button>
+                </div>
+
+                <!-- Modulo B: Piante del Pavese -->
+                <div onclick="startModule('plants')" class="gev-card gev-card-hover rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-t-4 border-t-amber-600 cursor-pointer">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-4xl">🌳</span>
+                            <span id="badgePlants" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-900">Modulo B</span>
+                        </div>
+                        <h2 class="font-display font-black text-xl text-[#143322]">Piante del Pavese</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            <strong>Autoctona o Alloctona?</strong> Riconosci le specie tipiche e quelle invasive del territorio scelto con schede botaniche chiare e immediate.
+                        </p>
+                    </div>
+                    <button class="w-full py-3 rounded-2xl font-display font-black text-sm text-white bg-amber-600 hover:bg-amber-700 transition cursor-pointer">
+                        Esplora la flora →
+                    </button>
+                </div>
+
+                <!-- Modulo C: Fauna del Territorio Pavese -->
+                <div onclick="startModule('fauna')" class="gev-card gev-card-hover rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-t-4 border-t-sky-600 cursor-pointer">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-4xl">🦊</span>
+                            <span id="badgeFauna" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-sky-100 text-sky-900">Modulo C</span>
+                        </div>
+                        <h2 class="font-display font-black text-xl text-[#143322]">Fauna Pavese</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Scopri <strong>chi frequenta questo habitat</strong>: quiz su presenza nei territori pavesi, abitudini e differenza tra fauna autoctona e specie aliene invasive.
+                        </p>
+                    </div>
+                    <button class="w-full py-3 rounded-2xl font-display font-black text-sm text-white bg-sky-700 hover:bg-sky-800 transition cursor-pointer">
+                        Osserva la fauna →
+                    </button>
+                </div>
+            </div>
+
+            <!-- NUOVO STEP: VUOI DIVENTARE UNA G.E.V.? (Banner in evidenza in Home) -->
+            <div onclick="openBecomeGev()" class="gev-card gev-card-hover rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6 border-l-8 border-l-[#b91c1c] bg-gradient-to-r from-[#fffdf5] via-white to-[#fef2f2] cursor-pointer relative overflow-hidden">
+                <div class="flex items-start sm:items-center gap-4 sm:gap-5">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-[#143322] text-[#e8ec9f] flex items-center justify-center text-4xl shadow-lg border-2 border-[#b5b828]">
+                        ⚖️
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 tracking-wider">Step Successivo • L.R. 9/2005</span>
+                            <span id="badgeGevQuiz" class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900">25 Domande Casuali</span>
+                        </div>
+                        <h2 class="font-display font-black text-xl sm:text-2xl text-[#143322]">Vuoi diventare una G.E.V.?</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
+                            Scopri la <strong>Legge Regionale n. 9/2005</strong> che regolamenta le Guardie Ecologiche Volontarie in Lombardia e mettiti alla prova con il <strong>Quiz casuale di 25 domande</strong> su cosa può e non può fare una G.E.V.
+                        </p>
+                    </div>
+                </div>
+                <button class="w-full md:w-auto shrink-0 px-6 py-3.5 rounded-2xl font-display font-black text-sm text-white bg-gradient-to-r from-[#991b1b] to-[#b91c1c] hover:brightness-110 shadow-md transition cursor-pointer">
+                    Scopri la L.R. 9/2005 →
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VISTA GIOCO B: PIANTE DEL PAVESE                             -->
+        <!-- ============================================================ -->
+        <!-- VISTA NUOVO STEP: VUOI DIVENTARE UNA G.E.V.? (L.R. 9/2005)   -->
+        <!-- ============================================================ -->
+        <section id="gevView" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <button onclick="goHome()" class="px-4 py-2 rounded-full bg-white border border-emerald-900/15 text-xs sm:text-sm font-bold text-[#143322] hover:bg-emerald-50 transition cursor-pointer">← Menu Principale</button>
+                <div class="flex items-center gap-2 bg-white p-1 rounded-full border border-emerald-900/15 shadow-sm">
+                    <button id="tabLawBtn" onclick="switchGevTab('law')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer bg-[#143322] text-white">
+                        📜 Legge Regionale 9/2005
+                    </button>
+                    <button id="tabQuizBtn" onclick="switchGevTab('quiz')" class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:bg-slate-100">
+                        🎯 Quiz 25 Domande
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sotto-sezione A: Scheda Normativa L.R. 9/2005 -->
+            <div id="gevLawTab" class="space-y-4">
+                <div class="gev-card rounded-3xl p-6 sm:p-8 border-t-4 border-t-[#991b1b] space-y-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                        <div>
+                            <div class="text-xs font-extrabold uppercase tracking-widest text-[#991b1b]">Normativa Regione Lombardia</div>
+                            <h2 class="font-display font-black text-2xl sm:text-3xl text-[#143322] mt-1">Legge Regionale 28 febbraio 2005, n. 9</h2>
+                            <p class="text-sm font-semibold text-slate-600 mt-0.5">“Nuova disciplina del servizio volontario di vigilanza ecologica”</p>
+                        </div>
+                        <button onclick="switchGevTab('quiz')" class="shrink-0 px-5 py-3 rounded-2xl font-display font-black text-xs sm:text-sm text-white bg-emerald-700 hover:bg-emerald-800 shadow transition cursor-pointer">
+                            Inizia il Quiz (25 Domande) →
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Requisiti -->
+                        <div class="rounded-2xl p-4 sm:p-5 bg-[#f4f7f1] border border-emerald-900/15 space-y-2">
+                            <h3 class="font-display font-black text-base text-[#143322] flex items-center gap-2">
+                                <span class="text-xl">📋</span> Requisiti per diventare G.E.V.
+                            </h3>
+                            <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-5">
+                                <li>Cittadinanza italiana o di uno Stato dell'Unione Europea.</li>
+                                <li>Maggiore età (compimento del 18° anno).</li>
+                                <li>Godimento dei diritti civili e politici.</li>
+                                <li>Idoneità psicofisica allo svolgimento del servizio.</li>
+                                <li>Frequenza del <strong>corso di formazione regionale</strong> e superamento dell'<strong>esame finale</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Ruolo e Qualifica -->
+                        <div class="rounded-2xl p-4 sm:p-5 bg-amber-50/80 border border-amber-200 space-y-2">
+                            <h3 class="font-display font-black text-base text-amber-950 flex items-center gap-2">
+                                <span class="text-xl">🛡️</span> Ruolo e Qualifica Giuridica
+                            </h3>
+                            <ul class="text-xs sm:text-sm text-amber-950/90 space-y-1.5 list-disc pl-5">
+                                <li>Nell'esercizio delle proprie funzioni la G.E.V. riveste la qualifica di <strong>Pubblico Ufficiale</strong> (art. 357 del Codice Penale).</li>
+                                <li>Opera come <strong>volontario senza retribuzione</strong> (solo rimborsi spese previsti).</li>
+                                <li><strong>Non è un agente di Polizia Giudiziaria</strong> con poteri armati o di coercizione fisica.</li>
+                                <li>Presta servizio su incarico dell'ente di appartenenza (Comune, Parco, Comunità Montana, Provincia).</li>
+                            </ul>
+                        </div>
+
+                        <!-- Compiti Principali -->
+                        <div class="rounded-2xl p-4 sm:p-5 bg-emerald-50/80 border border-emerald-200 space-y-2">
+                            <h3 class="font-display font-black text-base text-emerald-950 flex items-center gap-2">
+                                <span class="text-xl">🌿</span> Compiti Principali (art. 3 e 4)
+                            </h3>
+                            <ul class="text-xs sm:text-sm text-emerald-950/90 space-y-1.5 list-disc pl-5">
+                                <li>Promozione dell'<strong>educazione ambientale</strong> e della corretta raccolta differenziata.</li>
+                                <li>Vigilanza sull'osservanza delle norme regionali e locali a tutela dell'ambiente.</li>
+                                <li><strong>Accertamento delle violazioni amministrative</strong> mediante redazione di apposito verbale.</li>
+                                <li>Segnalazione di degrado o reati ambientali alle autorità competenti (<strong>Polizia Locale, Carabinieri Forestali, ARPA</strong>).</li>
+                                <li>Supporto in caso di emergenze ambientali e attività di <strong>Protezione Civile</strong>.</li>
+                            </ul>
+                        </div>
+
+                        <!-- Limiti Operativi -->
+                        <div class="rounded-2xl p-4 sm:p-5 bg-rose-50/80 border border-rose-200 space-y-2">
+                            <h3 class="font-display font-black text-base text-rose-950 flex items-center gap-2">
+                                <span class="text-xl">⛔</span> Limiti Operativi Obbligatori
+                            </h3>
+                            <ul class="text-xs sm:text-sm text-rose-950/90 space-y-1.5 list-disc pl-5">
+                                <li><strong>Non può portare armi</strong> durante il servizio di vigilanza ecologica.</li>
+                                <li><strong>Non può effettuare fermi personali, arresti o perquisizioni</strong>.</li>
+                                <li><strong>Non può riscuotere multe in contanti sul posto</strong>: redige il verbale che segue l'iter della <strong>Legge 689/1981</strong>.</li>
+                                <li>Deve operare esclusivamente nel <strong>territorio di competenza</strong> dell'ente di appartenenza.</li>
+                                <li>In servizio deve indossare sempre l'<strong>uniforme</strong> ed esporre il <strong>tesserino di riconoscimento</strong>.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="text-center pt-2">
+                        <button onclick="switchGevTab('quiz')" class="px-8 py-3.5 rounded-2xl font-display font-black text-sm sm:text-base text-white bg-gradient-to-r from-[#143322] to-emerald-700 hover:brightness-110 shadow-lg transition cursor-pointer">
+                            Metti alla prova la tua preparazione: Quiz 25 Domande →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Riquadro Recapiti Ufficiali & Iscrizione Corso G.E.V. -->
+                <div class="gev-card rounded-3xl p-5 sm:p-7 border-l-8 border-l-[#b5b828] bg-gradient-to-r from-[#f8fbf5] via-white to-[#fffdf2]">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+                        <div class="space-y-3 flex-1">
+                            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-900 text-[11px] font-extrabold uppercase tracking-wider">
+                                <span>📬</span> Contatti Ufficiali del Nucleo
+                            </div>
+                            <h3 class="font-display font-black text-xl text-[#143322]">Sede, Informazioni e Iscrizione ai Corsi</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-700">
+                                <div class="flex items-start gap-2.5 bg-white/80 p-3 rounded-2xl border border-emerald-900/10">
+                                    <span class="text-lg">📍</span>
+                                    <div>
+                                        <div class="font-extrabold text-[#143322]">Sede del Nucleo G.E.V.</div>
+                                        <div>Piazzale Cavalieri di Malta, 5 – Inverno e Monteleone (PV)</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-2.5 bg-white/80 p-3 rounded-2xl border border-emerald-900/10">
+                                    <span class="text-lg">✉️</span>
+                                    <div>
+                                        <div class="font-extrabold text-[#143322]">Email del Nucleo G.E.V.</div>
+                                        <a href="mailto:infogev.pv@gmail.com" class="text-emerald-700 hover:text-emerald-900 font-bold underline break-all">infogev.pv@gmail.com</a>
+                                    </div>
+                                </div>
+                                <div class="sm:col-span-2 flex items-start gap-2.5 bg-amber-50/80 p-3 rounded-2xl border border-amber-200">
+                                    <span class="text-lg">🎓</span>
+                                    <div>
+                                        <div class="font-extrabold text-amber-950">Email per iscrizione al prossimo Corso G.E.V.</div>
+                                        <a href="mailto:corsogev.invernoemonteleone@gmail.com?subject=Richiesta%20iscrizione%20prossimo%20Corso%20G.E.V." class="text-[#991b1b] hover:text-red-900 font-bold underline break-all">corsogev.invernoemonteleone@gmail.com</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <a href="mailto:corsogev.invernoemonteleone@gmail.com?subject=Richiesta%20iscrizione%20prossimo%20Corso%20G.E.V." class="shrink-0 text-center px-6 py-3.5 rounded-2xl font-display font-black text-xs sm:text-sm text-white bg-gradient-to-r from-[#991b1b] to-[#b91c1c] hover:brightness-110 shadow-md transition">
+                            ✉️ Richiedi iscrizione al Corso
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- VISTA ATTESTATO DI PARTECIPAZIONE (STAMPABILE)               -->
+        <!-- ============================================================ -->
+        <section id="certificateView" class="hidden max-w-3xl mx-auto space-y-4">
+            <div class="no-print flex flex-wrap items-center justify-between gap-3">
+                <button onclick="goHome()" class="px-4 py-2 rounded-full bg-white border border-emerald-900/15 text-sm font-bold text-[#143322] hover:bg-emerald-50 cursor-pointer">← Torna al Gioco</button>
+                <div class="flex items-center gap-2">
+                    <input id="playerNameInput" type="text" placeholder="Inserisci il tuo nome..." oninput="updateCertName()" class="px-3.5 py-2 rounded-xl border border-emerald-900/20 bg-white text-sm font-semibold focus:outline-none focus:border-emerald-700 w-48 sm:w-64">
+                    <button onclick="window.print()" class="px-5 py-2 rounded-xl font-display font-black text-sm text-white bg-[#143322] hover:bg-emerald-900 shadow cursor-pointer">
+                        🖨️ Stampa
+                    </button>
+                </div>
+            </div>
+
+            <div id="certificateSheet" class="bg-white rounded-3xl p-6 sm:p-12 border-[8px] border-double border-[#143322] shadow-2xl text-center space-y-5 relative overflow-hidden">
+                <div class="absolute inset-x-0 top-0 h-2.5 bg-gradient-to-r from-[#143322] via-[#b5b828] to-[#dc2626]"></div>
+
+                <div class="flex justify-center">
+                    <div id="certLogo" class="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-gradient-to-tr from-[#b5b828] via-yellow-200 to-emerald-700 shadow-lg overflow-hidden"></div>
+                </div>
+
+                <div class="space-y-1">
+                    <div class="text-xs font-extrabold uppercase tracking-[0.25em] text-emerald-800">Nucleo G.E.V. di Inverno e Monteleone (PV)</div>
+                    <h2 class="font-display font-black text-2xl sm:text-4xl text-[#143322]">Attestato di Partecipazione</h2>
+                    <div class="text-sm sm:text-base font-bold text-[#9a9c1b]">Il Gioco delle G.E.V. • Educazione Ambientale</div>
+                </div>
+
+                <p class="text-sm text-slate-600">Si conferisce il presente attestato a</p>
+                <div id="certPlayerName" class="font-display font-black text-2xl sm:text-4xl text-[#143322] border-b-2 border-[#b5b828] inline-block px-6 pb-1">
+                    Giovane Guardia Ecologica
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 max-w-xl mx-auto pt-2">
+                    <div class="bg-[#f4f7f1] rounded-2xl p-3 border border-emerald-900/10">
+                        <div class="text-[10px] font-bold uppercase text-slate-500">Punteggio Globale</div>
+                        <div id="certPoints" class="font-display font-black text-2xl text-emerald-800">0 PT</div>
+                    </div>
+                    <div class="bg-[#f4f7f1] rounded-2xl p-3 border border-emerald-900/10">
+                        <div class="text-[10px] font-bold uppercase text-slate-500">Grado Raggiunto</div>
+                        <div id="certRank" class="font-display font-black text-sm sm:text-base text-amber-700 mt-1">Aspirante Volontario</div>
+                    </div>
+                        <div class="flex flex-wrap justify-center gap-3 pt-2">
+                            <button onclick="startGevQuiz()" class="px-6 py-3 rounded-2xl font-display font-black text-sm text-white bg-[#991b1b] hover:bg-[#b91c1c] shadow cursor-pointer">
+                                🔀 Rimescola e Riprova
+                            </button>
+                            <a href="mailto:corsogev.invernoemonteleone@gmail.com?subject=Richiesta%20iscrizione%20prossimo%20Corso%20G.E.V." class="px-6 py-3 rounded-2xl font-display font-black text-sm text-white bg-gradient-to-r from-emerald-700 to-emerald-600 hover:brightness-110 shadow transition inline-flex items-center gap-2">
+                                ✉️ Richiedi iscrizione al prossimo Corso G.E.V.
+                            </a>
+                            <button onclick="openCertificate()" class="px-6 py-3 rounded-2xl font-display font-black text-sm text-[#143322] bg-[#b5b828] hover:bg-[#c5c930] shadow cursor-pointer">
+                                🖨️ Vai all'Attestato Finale
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-500 pt-2">
+                            Sede: <strong>Piazzale Cavalieri di Malta, 5 – Inverno e Monteleone (PV)</strong> • Info: <a href="mailto:infogev.pv@gmail.com" class="text-emerald-700 font-bold underline">infogev.pv@gmail.com</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+                <div class="pt-6 flex flex-col sm:flex-row items-center sm:items-end justify-between gap-4 text-xs text-slate-500 max-w-lg mx-auto border-t border-slate-200">
+                    <div class="text-center sm:text-left">
+                        <div class="font-bold text-[#143322]">Data</div>
+                        <div id="certDate"></div>
+                    </div>
+                    <div class="text-center sm:text-right">
+                        <div class="font-bold text-[#143322]">Servizio di Vigilanza Ecologica</div>
+                        <div>Piazzale Cavalieri di Malta, 5 – Inverno e Monteleone (PV)</div>
+                        <div class="mt-0.5">
+                            Info: <a href="mailto:infogev.pv@gmail.com" class="text-emerald-800 font-semibold underline">infogev.pv@gmail.com</a>
+                        </div>
+                        <div>
+                            Corsi: <a href="mailto:corsogev.invernoemonteleone@gmail.com?subject=Richiesta%20iscrizione%20prossimo%20Corso%20G.E.V." class="text-[#991b1b] font-semibold underline">corsogev.invernoemonteleone@gmail.com</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Istituzionale del Nucleo G.E.V. (visibile su tutte le schermate) -->
+    <footer class="no-print mt-10 bg-[#143322] text-white/90 border-t-4 border-[#b5b828]">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm items-center">
+            <div class="space-y-1 text-center md:text-left">
+                <div class="font-display font-black text-[#e8ec9f] tracking-wide">NUCLEO G.E.V. DI INVERNO E MONTELEONE</div>
+                <div class="text-white/80">📍 Piazzale Cavalieri di Malta, 5 – Inverno e Monteleone (PV)</div>
+            </div>
+            <div class="text-center space-y-1">
+                <div class="text-[11px] uppercase tracking-wider text-[#e8ec9f] font-bold">Informazioni Generali</div>
+                <a href="mailto:infogev.pv@gmail.com" class="font-bold text-white hover:text-[#e8ec9f] underline break-all">
+                    ✉️ infogev.pv@gmail.com
+                </a>
+            </div>
+            <div class="text-center md:text-right space-y-1">
+                <div class="text-[11px] uppercase tracking-wider text-[#e8ec9f] font-bold">Iscrizione Prossimo Corso G.E.V.</div>
+                <a href="mailto:corsogev.invernoemonteleone@gmail.com?subject=Richiesta%20iscrizione%20prossimo%20Corso%20G.E.V." class="font-bold text-white hover:text-[#e8ec9f] underline break-all">
+                    🎓 corsogev.invernoemonteleone@gmail.com
+                </a>
+            </div>
+        </div>
+    </footer>
+
+<script>
+// =========================================================================
+// LOGO UFFICIALE NUCLEO G.E.V. CON FALLBACK SVG VETTORIALE FEDELE
+// =========================================================================
+const FALLBACK_LOGO_SVG = `
+<svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+  <defs>
+    <path id="topArcGEV" d="M 30,120 A 90,90 0 1,1 210,120" fill="none"/>
+    <path id="botArcGEV" d="M 212,126 A 92,92 0 0,1 28,126" fill="none"/>
+  </defs>
+  <circle cx="120" cy="120" r="118" fill="#b4bd2b" stroke="#18331c" stroke-width="4"/>
+  <circle cx="120" cy="120" r="82" fill="#e61c1c" stroke="#18331c" stroke-width="3"/>
+  <text font-family="Montserrat, Arial, sans-serif" font-weight="900" font-size="13.2" fill="#141414" letter-spacing="0.3">
+    <textPath href="#topArcGEV" startOffset="50%" text-anchor="middle">NUCLEO G.E.V. DI INVERNO MONTELEONE</textPath>
+  </text>
+  <text font-family="Montserrat, Arial, sans-serif" font-weight="900" font-size="13.2" fill="#141414" letter-spacing="0.8">
+    <textPath href="#botArcGEV" startOffset="50%" text-anchor="middle">SERVIZIO DI VIGILANZA ECOLOGICA</textPath>
+  </text>
+  <path d="M98,64 L116,66 L128,60 L142,72 L152,68 L164,86 L160,104 L172,118 L178,136 L168,148 L152,146 L142,162 L124,160 L114,174 L94,168 L84,154 L70,152 L64,136 L72,118 L66,100 L78,86 L92,82 Z" fill="#158f38" stroke="#0c5220" stroke-width="2.5"/>
+  <circle cx="120" cy="120" r="28" fill="#ffffff" stroke="#1d6b34" stroke-width="3"/>
+  <circle cx="120" cy="120" r="22" fill="#2d6e3e"/>
+  <text x="120" y="116" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="9" fill="#ffffff">G.E.V.</text>
+  <text x="120" y="127" text-anchor="middle" font-family="Arial, sans-serif" font-weight="800" font-size="6.8" fill="#e5f299">LOMBARDIA</text>
+</svg>`;
+
+function renderLogo(containerId) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    el.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = '1000480468_2.jpg';
+    img.alt = 'Logo Nucleo G.E.V. di Inverno e Monteleone';
+    img.className = 'w-full h-full object-cover rounded-full bg-white';
+    img.onerror = () => { el.innerHTML = FALLBACK_LOGO_SVG; };
+    el.appendChild(img);
+}
+
+// =========================================================================
+// AUDIO (Web Audio API)
+// =========================================================================
+let audioCtx = null;
+let audioEnabled = true;
+
+function initAudio() {
+    if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function toggleAudio() {
+    audioEnabled = !audioEnabled;
+    document.getElementById('audioIcon').textContent = audioEnabled ? '🔊' : '🔇';
+}
+
+function playBeep(freq, dur = 0.12, type = 'sine', vol = 0.08) {
+    if (!audioEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+}
+
+function sfxOk() { playBeep(523, 0.11); setTimeout(() => playBeep(659, 0.16), 95); }
+function sfxBad() { playBeep(210, 0.2, 'sawtooth', 0.06); }
+
+// =========================================================================
+// TERRITORI DELLA PROVINCIA DI PAVIA
+// =========================================================================
+const TERRITORIES = [
+    {
+        id: 'basso',
+        name: 'Basso Pavese',
+        icon: '🏞️',
+        short: 'Inverno e Monteleone, Po e Lambro',
+        desc: 'Cuore del Nucleo G.E.V. di Inverno e Monteleone: pianura alluvionale tra la valle del Po e il Lambro meridionale, caratterizzata da lanche, salici, pioppi e rogge storiche.'
+    },
+    {
+        id: 'oltrepo',
+        name: "Oltrepò Pavese",
+        icon: '⛰️',
+        short: 'Colline, boschi e Appennino',
+        desc: 'Territorio collinare e montano a sud del Po: ospita vigneti, boschi di castagno e roverella, calanchi e fauna appenninica come capriolo, poiana e lupo.'
+    },
+    {
+        id: 'lomellina',
+        name: 'Lomellina',
+        icon: '🌾',
+        short: 'Risaie, garzaie e pioppeti',
+        desc: 'Terra d\'acque tra Sesia, Ticino e Po: famosa per le risaie, i pioppeti, i canali irrigui e le preziose garzaie dove nidificano aironi e garzette.'
+    },
+    {
+        id: 'alto',
+        name: 'Alto Pavese',
+        icon: '💧',
+        short: 'Fontanili, rogge e parchi',
+        desc: 'Pianura irrigua a nord di Pavia, ricca di fontanili di risorgiva, rogge, filari campestri e parchi periurbani che tutelano la biodiversità tra città e campagna.'
+    }
+];
+
+let state = {
+    territoryId: 'basso',
+    points: 0,
+    completedModules: { waste: false, plants: false, fauna: false },
+    gevQuizBest: null,      // Miglior punteggio su 25
+    gevQuizStatus: null     // Giudizio idoneità
+};
+
+function getRank(pts) {
+    if (pts >= 600) return 'Ispettore Ambientale';
+    if (pts >= 350) return 'Esperto del Bosco';
+    if (pts >= 150) return 'Guardiano della Pianura';
+    return 'Aspirante Volontario';
+}
+
+function addPoints(pts) {
+    state.points += pts;
+    updateGlobalUI();
+}
+
+function updateGlobalUI() {
+    const rank = getRank(state.points);
+    document.getElementById('hdrPoints').textContent = state.points;
+    document.getElementById('hdrRank').textContent = rank;
+    document.getElementById('homePoints').textContent = `${state.points} punti`;
+    document.getElementById('homeRank').textContent = rank;
+    const pct = Math.min(100, Math.max(5, (state.points / 600) * 100));
+    document.getElementById('rankProgressBar').style.width = `${pct}%`;
+
+    if (state.completedModules.waste) document.getElementById('badgeWaste').textContent = '✅ Completato';
+    if (state.completedModules.plants) document.getElementById('badgePlants').textContent = '✅ Completato';
+    if (state.completedModules.fauna) document.getElementById('badgeFauna').textContent = '✅ Completato';
+    if (state.gevQuizBest !== null) {
+        document.getElementById('badgeGevQuiz').textContent = `✅ Record: ${state.gevQuizBest}/25`;
+    }
+}
+
+function showView(id) {
+    ['homeView', 'wasteView', 'plantsView', 'faunaView', 'gevView', 'certificateView'].forEach(v => {
+        document.getElementById(v).classList.add('hidden');
+    });
+    document.getElementById(id).classList.remove('hidden');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+    updateGlobalUI();
+    renderTerritorySelector();
+    showView('homeView');
+}
+
+function startModule(mod) {
+    if (mod === 'waste') initWasteGame();
+    if (mod === 'plants') initPlantsGame();
+    if (mod === 'fauna') initFaunaGame();
+}
+
+// =========================================================================
+// NUOVO STEP: "VUOI DIVENTARE UNA G.E.V.?" (L.R. 9/2005 + QUIZ 25 DOMANDE)
+// =========================================================================
+const GEV_LAW_QUESTIONS = [
+    { q: 'Quale Legge Regionale della Lombardia disciplina oggi il servizio volontario di vigilanza ecologica?', opts: ['Legge Regionale 28 febbraio 2005, n. 9', 'Legge Regionale n. 12 del 1980', 'Legge Regionale n. 50 del 2015', 'Nessuna legge regionale specifica'], ans: 0, ref: 'L.R. 28 febbraio 2005, n. 9 – “Nuova disciplina del servizio volontario di vigilanza ecologica”.' },
+    { q: 'Quale qualifica giuridica riveste una G.E.V. mentre è in servizio?', opts: ['Pubblico Ufficiale (art. 357 c.p.)', 'Agente di Polizia Giudiziaria armato', 'Semplice cittadino privato', 'Giudice di pace'], ans: 0, ref: 'Durante l\'esercizio delle proprie funzioni la G.E.V. è Pubblico Ufficiale ai sensi dell\'art. 357 c.p.' },
+    { q: 'Una Guardia Ecologica Volontaria riceve uno stipendio fisso per il suo servizio?', opts: ['No, opera come volontario senza retribuzione', 'Sì, uno stipendio mensile regionale', 'Sì, una percentuale sulle multe fatte', 'Solo durante l\'estate'], ans: 0, ref: 'L.R. 9/2005: il servizio è volontario e gratuito; possono essere previsti solo rimborsi spese documentati.' },
+    { q: 'Una G.E.V. può portare armi da fuoco durante il servizio di vigilanza ecologica?', opts: ['No, è espressamente vietato', 'Sì, se ha il porto d\'armi sportivo', 'Sì, sempre nelle aree boschive', 'Sì, solo di notte'], ans: 0, ref: 'La G.E.V. non è un agente armato e non può mai portare armi durante il servizio ecologico.' },
+    { q: 'Una G.E.V. può riscuotere una multa in contanti direttamente sul posto?', opts: ['No, può solo redigere verbale di accertamento', 'Sì, se il cittadino è d\'accordo', 'Sì, fino a 100 euro', 'Sì, rilasciando un biglietto scritto a mano'], ans: 0, ref: 'La G.E.V. accerta la violazione con verbale; il pagamento e l\'iter sanzionatorio seguono la Legge 689/1981.' },
+    { q: 'Cosa è obbligatorio che una G.E.V. porti sempre con sé e indossi in servizio?', opts: ['Uniforme e tesserino di riconoscimento', 'Solo un cappello verde', 'Nessun segno distintivo', 'Un giubbotto antiproiettile'], ans: 0, ref: 'La L.R. 9/2005 impone di operare in uniforme e con il tesserino di riconoscimento dell\'ente ben visibile.' },
+    { q: 'Una G.E.V. può effettuare perquisizioni personali o fermi/arresti?', opts: ['No, non rientra nei suoi poteri', 'Sì, se sospetta un\'infrazione', 'Sì, sempre nei parchi', 'Sì, se accompagnata da un altro volontario'], ans: 0, ref: 'Fermi personali, arresti e perquisizioni spettano esclusivamente alle Forze di Polizia.' },
+    { q: 'Quale requisito anagrafico è necessario per diventare G.E.V. in Lombardia?', opts: ['Essere maggiorenni (almeno 18 anni)', 'Avere almeno 16 anni', 'Avere almeno 25 anni', 'Avere meno di 40 anni'], ans: 0, ref: 'Tra i requisiti della L.R. 9/2005 vi sono la maggiore età e il godimento dei diritti civili e politici.' },
+    { q: 'Dopo il corso di formazione regionale, cosa occorre fare per ottenere l\'incarico di G.E.V.?', opts: ['Superare l\'esame finale regionale', 'Presentare solo un\'autocertificazione', 'Pagare una tassa di iscrizione annuale', 'Essere già agenti di Polizia'], ans: 0, ref: 'L\'abilitazione richiede la frequenza del corso di formazione e il superamento dell\'esame finale.' },
+    { q: 'Qual è uno dei compiti principali delle G.E.V. secondo la L.R. 9/2005?', opts: ['Promuovere l\'educazione ambientale', 'Dirigere il traffico in autostrada', 'Rilasciare patenti di guida', 'Riscuotere le tasse comunali'], ans: 0, ref: 'Gli art. 3 e 4 della L.R. 9/2005 pongono l\'educazione ambientale tra i pilastri del servizio G.E.V.' },
+    { q: 'Se una G.E.V. scopre un grave reato ambientale o un inquinamento sospetto, a chi deve segnalarlo?', opts: ['Autorità competenti (Polizia Locale, Carabinieri Forestali, ARPA)', 'Solo sui social network', 'A nessuno, deve intervenire da sola', 'Ai passanti'], ans: 0, ref: 'Le G.E.V. segnalano tempestivamente situazioni di degrado o reati agli organi preposti (Forze dell\'Ordine, ARPA).' },
+    { q: 'Quale legge nazionale disciplina l\'iter amministrativo dei verbali redatti dalle G.E.V.?', opts: ['Legge 24 novembre 1981, n. 689', 'Codice della Nautica', 'Legge sul condono edilizio', 'Nessuna legge'], ans: 0, ref: 'L\'accertamento e la contestazione delle sanzioni amministrative seguono la Legge 689/1981.' },
+    { q: 'In quale territorio può operare validamente una G.E.V.?', opts: ['Nel territorio di competenza dell\'ente di appartenenza', 'In tutta l\'Unione Europea', 'In qualsiasi regione d\'Italia senza limiti', 'Solo nel proprio giardino'], ans: 0, ref: 'La G.E.V. esercita i poteri di vigilanza esclusivamente nel territorio dell\'ente che le ha conferito l\'incarico.' },
+    { q: 'Cosa può fare una G.E.V. in presenza di abbandono illecito di rifiuti?', opts: ['Accertare la violazione, documentarla e segnalare/verbalizzare', 'Bruciare i rifiuti sul posto', 'Portare via i rifiuti in auto privata senza segnalare', 'Ignorare la segnalazione'], ans: 0, ref: 'La vigilanza sul corretto smaltimento dei rifiuti e la redazione di verbali/segnalazioni è un compito chiave.' },
+    { q: 'Le G.E.V. possono collaborare in caso di emergenze ambientali e Protezione Civile?', opts: ['Sì, a supporto delle autorità competenti', 'No, è vietato dalla legge', 'Solo se pagate a ore', 'Solo fuori regione'], ans: 0, ref: 'La L.R. 9/2005 prevede il supporto delle G.E.V. in emergenze ambientali e attività di protezione civile.' },
+    { q: 'Quale cittadinanza è richiesta per accedere al corso e diventare G.E.V.?', opts: ['Cittadinanza italiana o di uno Stato dell\'UE', 'Solo cittadinanza lombarda', 'Solo doppia cittadinanza', 'Nessun requisito di cittadinanza'], ans: 0, ref: 'Per la nomina a G.E.V. è richiesta la cittadinanza italiana o di uno Stato membro dell\'Unione Europea.' },
+    { q: 'Un requisito fondamentale per svolgere il servizio sul campo è:', opts: ['L\'idoneità psicofisica al servizio', 'Avere una laurea in giurisprudenza', 'Possedere un fuoristrada privato', 'Avere il brevetto di volo'], ans: 0, ref: 'La L.R. 9/2005 richiede idoneità psicofisica certificata per operare in sicurezza sul territorio.' },
+    { q: 'Cosa significa l\'acronimo G.E.V.?', opts: ['Guardie Ecologiche Volontarie', 'Gruppo Escursionisti Veneti', 'Gestione Energia e Vento', 'Guardia Edilizia Comunale'], ans: 0, ref: 'G.E.V. significa Guardie Ecologiche Volontarie, istituite per la tutela ambientale e l\'educazione ecologica.' },
+    { q: 'Quale tra queste attività NON è consentita a una G.E.V.?', opts: ['Sanzionare infrazioni stradali di velocità con autovelox', 'Fare educazione ambientale nelle scuole', 'Segnalare scarichi anomali nei fiumi', 'Redigere verbali in materia ambientale'], ans: 0, ref: 'I controlli stradali con autovelox non rientrano nelle competenze di vigilanza ecologica.' },
+    { q: 'Chi è tenuto a godere dei diritti civili e politici per diventare G.E.V.?', opts: ['Ogni aspirante Guardia Ecologica Volontaria', 'Solo il coordinatore del nucleo', 'Nessuno', 'Solo chi lavora negli uffici'], ans: 0, ref: 'Il godimento dei diritti civili e politici è un requisito indispensabile previsto dalla L.R. 9/2005.' },
+    { q: 'In servizio, la G.E.V. redige un verbale di accertamento che ha valore di:', opts: ['Atto pubblico redatto da Pubblico Ufficiale', 'Semplice consiglio amichevole senza valore legale', 'Lettera anonima', 'Preventivo commerciale'], ans: 0, ref: 'Poiché la G.E.V. è Pubblico Ufficiale, il verbale fa fede fino a querela di falso per i fatti attestati.' },
+    { q: 'Una G.E.V. può entrare liberamente in un\'abitazione privata senza consenso o mandato?', opts: ['No, non ha poteri di violazione di domicilio', 'Sì, ogni volta che vuole controllare il giardino', 'Sì, di domenica mattina', 'Sì, basta suonare il campanello'], ans: 0, ref: 'Le G.E.V. non possono violare il domicilio privato né eseguire perquisizioni domiciliari.' },
+    { q: 'Cosa deve fare una G.E.V. se incontra cittadini incuriositi durante una giornata ecologica?', opts: ['Informarli e sensibilizzarli sul rispetto dell\'ambiente', 'Allontanarli subito in modo brusco', 'Non rivolgere la parola a nessuno', 'Chiedere loro una donazione obbligatoria'], ans: 0, ref: 'L\'informazione e la sensibilizzazione dei cittadini sono parte integrante della missione G.E.V.' },
+    { q: 'Chi organizza o coordina localmente le attività di un Nucleo G.E.V. come quello di Inverno e Monteleone?', opts: ['L\'ente di appartenenza (es. Comune/Parco/Provincia) e il responsabile del nucleo', 'Un\'azienda privata di pulizie', 'Un club sportivo', 'Un\'agenzia di viaggi'], ans: 0, ref: 'Le G.E.V. operano nell\'ambito dell\'ente pubblico convenzionato e secondo il regolamento di servizio.' },
+    { q: 'Qual è l\'atteggiamento corretto della G.E.V. durante un controllo sul campo?', opts: ['Educato, fermo, imparziale e rispettoso della legge', 'Aggressivo e minaccioso', 'Senza qualificarsi né mostrare il tesserino', 'Sempre in borghese'], ans: 0, ref: 'Il comportamento della G.E.V. deve sempre essere esemplare, corretto, imparziale e trasparente.' }
+];
+
+// Algoritmo Fisher-Yates per mescolamento completamente casuale
+function shuffleArray(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+}
+
+let gevQuizDeck = [];
+let gevQuizIdx = 0;
+let gevQuizScore = 0;
+let gevQuizAnswered = false;
+
+function openBecomeGev() {
+    showView('gevView');
+    switchGevTab('law');
+}
+
+function switchGevTab(tab) {
+    const lawTab = document.getElementById('gevLawTab');
+    const quizTab = document.getElementById('gevQuizTab');
+    const lawBtn = document.getElementById('tabLawBtn');
+    const quizBtn = document.getElementById('tabQuizBtn');
+
+    if (tab === 'law') {
+        lawTab.classList.remove('hidden');
+        quizTab.classList.add('hidden');
+        lawBtn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer bg-[#143322] text-white';
+        quizBtn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+    } else {
+        lawTab.classList.add('hidden');
+        quizTab.classList.remove('hidden');
+        quizBtn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer bg-[#991b1b] text-white';
+        lawBtn.className = 'px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition cursor-pointer text-slate-600 hover:bg-slate-100';
+        if (gevQuizDeck.length === 0) startGevQuiz();
+    }
+}
+
+function startGevQuiz() {
+    // Mescola sia le 25 domande sia le 4 opzioni di risposta con Fisher-Yates
+    gevQuizDeck = shuffleArray(GEV_LAW_QUESTIONS).map(q => ({
+        q: q.q,
+        ref: q.ref,
+        opts: shuffleArray(q.opts.map((text, idx) => ({ text, isAns: idx === q.ans })))
+    }));
+    gevQuizIdx = 0;
+    gevQuizScore = 0;
+    document.getElementById('gevQuizBody').classList.remove('hidden');
+    document.getElementById('gevQuizResult').classList.add('hidden');
+    renderGevQuestion();
+}
+
+function renderGevQuestion() {
+    gevQuizAnswered = false;
+    const item = gevQuizDeck[gevQuizIdx];
+    const total = gevQuizDeck.length;
+
+    document.getElementById('gevQuizProgress').textContent = `Domanda ${gevQuizIdx + 1}/${total}`;
+    document.getElementById('gevQuizScore').textContent = `Corrette: ${gevQuizScore}`;
+    document.getElementById('gevQuizBar').style.width = `${((gevQuizIdx + 1) / total) * 100}%`;
+    document.getElementById('gevQuizQuestion').textContent = item.q;
+    document.getElementById('gevQuizFeedback').classList.add('hidden');
+    document.getElementById('gevQuizNextWrap').classList.add('hidden');
+
+    const optsWrap = document.getElementById('gevQuizOptions');
+    optsWrap.innerHTML = '';
+    item.opts.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'gev-opt-btn p-3.5 rounded-2xl text-left font-bold text-sm bg-[#f4f7f1] hover:bg-emerald-100 border border-emerald-900/15 text-[#143322] transition cursor-pointer flex items-center gap-3';
+        btn.innerHTML = `<span class="w-6 h-6 shrink-0 rounded-full bg-white border border-emerald-900/20 flex items-center justify-center text-xs font-black">${['A','B','C','D'][i]}</span><span>${opt.text}</span>`;
+        btn.onclick = () => answerGevQuestion(btn, opt.isAns, item);
+        optsWrap.appendChild(btn);
+    });
+}
+
+function answerGevQuestion(clickedBtn, isCorrect, item) {
+    if (gevQuizAnswered) return;
+    gevQuizAnswered = true;
+
+    const allBtns = document.querySelectorAll('.gev-opt-btn');
+    allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        b.classList.remove('hover:bg-emerald-100', 'cursor-pointer');
+        if (item.opts[idx].isAns) {
+            b.classList.remove('bg-[#f4f7f1]');
+            b.classList.add('bg-emerald-600', 'text-white', 'border-emerald-700');
+        }
+    });
+
+    const fb = document.getElementById('gevQuizFeedback');
+    if (isCorrect) {
+        sfxOk();
+        gevQuizScore++;
+        addPoints(10);
+        fb.className = 'rounded-2xl p-4 text-sm border bg-emerald-50 border-emerald-300 text-emerald-950 space-y-1';
+        fb.innerHTML = `<div>✅ <strong>Corretto! (+10 PT)</strong></div><div class="text-xs sm:text-sm">${item.ref}</div>`;
+    } else {
+        sfxBad();
+        clickedBtn.classList.remove('bg-[#f4f7f1]');
+        clickedBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-700');
+        fb.className = 'rounded-2xl p-4 text-sm border bg-rose-50 border-rose-300 text-rose-950 space-y-1';
+        fb.innerHTML = `<div>❌ <strong>Risposta non corretta.</strong></div><div class="text-xs sm:text-sm">${item.ref}</div>`;
+    }
+
+    fb.classList.remove('hidden');
+    document.getElementById('gevQuizScore').textContent = `Corrette: ${gevQuizScore}`;
+    document.getElementById('gevQuizNextWrap').classList.remove('hidden');
+}
+
+function nextGevQuestion() {
+    gevQuizIdx++;
+    if (gevQuizIdx < gevQuizDeck.length) {
+        renderGevQuestion();
+    } else {
+        finishGevQuiz();
+    }
+}
+
+function finishGevQuiz() {
+    document.getElementById('gevQuizBody').classList.add('hidden');
+    document.getElementById('gevQuizResult').classList.remove('hidden');
+
+    let status = 'Ripassa la L.R. 9/2005';
+    let emoji = '📚';
+    let msg = 'Hai fatto un buon primo tentativo! Rileggi la scheda della Legge Regionale n. 9/2005 e ritenta con una nuova sessione casuale.';
+
+    if (gevQuizScore >= 21) {
+        status = 'Aspirante G.E.V. Idoneo!';
+        emoji = '🏆';
+        msg = 'Complimenti! Conosci benissimo i compiti, i requisiti e i limiti operativi previsti dalla L.R. 9/2005. Sei pronto per il Nucleo!';
+    } else if (gevQuizScore >= 16) {
+        status = 'Pronto per il Corso Regionale';
+        emoji = '🎓';
+        msg = 'Ottimo risultato! Hai una buona base normativa sulla vigilanza ecologica volontaria in Lombardia.';
+    }
+
+    if (state.gevQuizBest === null || gevQuizScore > state.gevQuizBest) {
+        state.gevQuizBest = gevQuizScore;
+        state.gevQuizStatus = status;
+    }
+    updateGlobalUI();
+
+    document.getElementById('gevResEmoji').textContent = emoji;
+    document.getElementById('gevResTitle').textContent = status;
+    document.getElementById('gevResScore').textContent = `${gevQuizScore} / 25`;
+    document.getElementById('gevResMessage').textContent = msg;
+}
+
+// =========================================================================
+// ATTESTATO FINALE STAMPABILE
+// =========================================================================
+function openCertificate() {
+    renderLogo('certLogo');
+    const tName = TERRITORIES.find(t => t.id === state.territoryId).name;
+    document.getElementById('certTerritory').textContent = tName;
+    document.getElementById('certPoints').textContent = `${state.points} PT`;
+    document.getElementById('certRank').textContent = getRank(state.points);
+    document.getElementById('certGevQuiz').textContent = state.gevQuizBest !== null
+        ? `${state.gevQuizBest}/25 (${state.gevQuizStatus})`
+        : 'Non ancora svolto';
+    document.getElementById('certDate').textContent = new Date().toLocaleDateString('it-IT', { day: '2-digit', month: 'long', year: 'numeric' });
+    updateCertName();
+    showView('certificateView');
+}
+
+function updateCertName() {
+    const val = document.getElementById('playerNameInput').value.trim();
+    document.getElementById('certPlayerName').textContent = val || 'Giovane Guardia Ecologica';
+}
+
+// =========================================================================
+// AVVIO INIZIALE
+// =========================================================================
+window.onload = () => {
+    renderLogo('headerLogo');
+    renderLogo('heroLogo');
+    renderTerritorySelector();
+    updateGlobalUI();
+};
+</script>
+</body>
+</html>
+```
